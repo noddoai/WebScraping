@@ -1,0 +1,50 @@
+{
+    "clear_database": true,
+    "database_directory": "C:\\Users\\franc\\Documents\\Noddo\\prospector\\Bases de datos\\restaurantes_bahia",
+    "database_filename": "restaurantes.db",
+    "detect_web_opportunities": true,
+    "enrich_contacts": true,
+    "excel_mode": "new_only",
+    "export_directory": "C:\\Users\\franc\\Documents\\Noddo\\prospector\\Bases de datos\\restaurantes_bahia",
+    "export_excel": true,
+    "export_filename": "prospectos_restaurantes.xlsx",
+    "export_language": "es",
+    "google_places_api_key": "AIzaSyB9cegVaU7ijvVyyTN7rnRyqQ5sfgWcTOQ",
+    "ignored_names": [
+        "mcdonald",
+        "burger king",
+        "mostaza",
+        "starbucks",
+        "subway",
+        "grido",
+        "carrefour",
+        "coto",
+        "jumbo",
+        "disco"
+    ],
+    "instagram_search_provider": "scraper",
+    "lead_scoring": {
+        "high_demand": {
+            "min_rating": 4,
+            "min_reviews": 50
+        },
+        "poor_rating": {
+            "max_rating": 4
+        }
+    },
+    "max_results_per_search": 20,
+    "max_reviews": 30000,
+    "min_rating": 3.5,
+    "min_reviews": 20,
+    "queries": [
+        "restaurantes en bahia blanca, buenos aires"
+    ],
+    "request_delay_seconds": 1.5,
+    "serpapi_api_key": "",
+    "web_opportunity_rules": {
+        "max_response_time_seconds": 4,
+        "require_https": false,
+        "require_responsive": true,
+        "require_socials_or_contacts": true
+    }
+}
