@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>noddo Prospector - Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #09090b;
+            --bg-card: #18181b;
+            --bg-input: #27272a;
+            --border: #27272a;
+            --border-hover: #3f3f46;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --accent: #6366f1; /* Indigo */
+            --accent-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --terminal-bg: #09090b;
+            --transition-speed: 0.2s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background-color: rgba(24, 24, 27, 0.8);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.025em;
+            color: var(--text-main);
+        }
+
+        .logo i {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+
+        .logo span {
+            font-weight: 300;
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background-color: rgba(9, 9, 11, 0.6);
+            padding: 0.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            color: var(--text-main);
+            background-color: var(--bg-card);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform var(--transition-speed), border-color var(--transition-speed);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hover);
+        }
+
+        .stat-info h3 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-info .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            opacity: 0.8;
+            background: var(--accent-glow);
+            padding: 0.75rem;
+            border-radius: 10px;
+            width: 3.5rem;
+            height: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Execution Tab Layout */
+        .execution-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .execution-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all var(--transition-speed);
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .btn:disabled {
+            background-color: var(--border);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: var(--border-hover);
+            box-shadow: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background-color: rgba(255, 255, 255, 0.05);
+            width: fit-content;
+        }
+
+        .status-badge.idle { color: var(--text-muted); }
+        .status-badge.running { color: var(--accent); background-color: var(--accent-glow); }
+        .status-badge.success { color: var(--success); background-color: rgba(16, 185, 129, 0.1); }
+        .status-badge.error { color: var(--danger); background-color: rgba(239, 68, 68, 0.1); }
+
+        .terminal-panel {
+            background-color: var(--terminal-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .terminal-header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .terminal-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .terminal-actions {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot.red { background-color: var(--danger); }
+        .dot.yellow { background-color: var(--warning); }
+        .dot.green { background-color: var(--success); }
+
+        .terminal-body {
+            flex: 1;
+            padding: 1.25rem;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #d1d5db;
+            white-space: pre-wrap;
+            scroll-behavior: smooth;
+        }
+
+        /* Config Tab Layout */
+        .config-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .config-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .config-section {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .config-section h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .config-section h2 i {
+            color: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group.checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            user-select: none;
+            padding: 0.25rem 0;
+        }
+
+        .form-group.checkbox-group input {
+            cursor: pointer;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .input-control {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color var(--transition-speed);
+        }
+
+        .input-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .input-control[type="checkbox"] {
+            width: auto;
+            transform: scale(1.15);
+            accent-color: var(--accent);
+        }
+
+        textarea.input-control {
+            resize: vertical;
+            min-height: 80px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .config-actions {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Results Tab Layout */
+        .results-toolbar {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-wrapper input {
+            padding-left: 2.25rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .select-filter {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.6rem 2.2rem 0.6rem 0.8rem;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='%23a1a1aa' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .select-filter:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .table-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: rgba(9, 9, 11, 0.4);
+            padding: 0.85rem 1.25rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            user-select: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        th:hover {
+            color: var(--text-main);
+            background-color: rgba(9, 9, 11, 0.7);
+        }
+
+        th i {
+            margin-left: 0.35rem;
+            font-size: 0.8rem;
+        }
+
+        td {
+            padding: 0.85rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .prospect-name {
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .prospect-name a {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            transition: color var(--transition-speed);
+        }
+
+        .prospect-name a:hover {
+            color: var(--accent);
+        }
+
+        .rating-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .reviews-count {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-left: 0.25rem;
+        }
+
+        .contact-icons {
+            display: flex;
+            gap: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        .contact-icons i {
+            color: var(--text-muted);
+            opacity: 0.4;
+            transition: opacity var(--transition-speed);
+        }
+
+        .contact-icons i.active {
+            opacity: 1;
+        }
+
+        .contact-icons i.active.fa-globe { color: var(--accent); }
+        .contact-icons i.active.fa-instagram { color: #e1306c; }
+        .contact-icons i.active.fa-whatsapp { color: var(--success); }
+        .contact-icons i.active.fa-envelope { color: var(--warning); }
+        .contact-icons i.active.fa-phone { color: #3b82f6; }
+        .contact-icons i.active.fa-facebook { color: #1877f2; }
+
+        .opportunity-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            background-color: rgba(255, 255, 255, 0.05);
+            width: fit-content;
+        }
+
+        .opportunity-indicator.yes {
+            color: var(--warning);
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+        .opportunity-indicator.no {
+            color: var(--text-muted);
+        }
+
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            max-width: 250px;
+        }
+
+        .badge {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .badge.opportunity {
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+            background-color: rgba(245, 158, 11, 0.05);
+        }
+
+        .badge.scoring-rule {
+            border-color: rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+
+        .action-cell {
+            text-align: right;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem 1.5rem !important;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Detail Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(9, 9, 11, 0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 650px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: modalScale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalScale {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .modal-title h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .modal-title p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: color var(--transition-speed);
+        }
+
+        .modal-close:hover {
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 500px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .detail-item label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-item .value {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-main);
+            word-break: break-all;
+        }
+
+        .detail-item .value a {
+            color: var(--accent);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .detail-item .value a:hover {
+            text-decoration: underline;
+        }
+
+        .detail-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .modal-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            background-color: rgba(9, 9, 11, 0.2);
+        }
+
+        /* Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            color: var(--text-main);
+            padding: 0.85rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            min-width: 300px;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-crosshairs"></i>
+            <div>noddo <span>Prospector</span></div>
+        </div>
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('execution')">
+                <i class="fa-solid fa-play"></i> Ejecución
+            </button>
+            <button class="tab-btn" onclick="switchTab('results')">
+                <i class="fa-solid fa-list"></i> Resultados
+            </button>
+            <button class="tab-btn" onclick="switchTab('config')">
+                <i class="fa-solid fa-sliders"></i> Configuración
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- STATS BAR (Shown on Execution and Results) -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Total Prospectos</h3>
+                    <div class="stat-value" id="stat-total">-</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Con WhatsApp</h3>
+                    <div class="stat-value" id="stat-whatsapp">-</div>
+                </div>
+                <div class="stat-icon" style="color: var(--success); background-color: rgba(16, 185, 129, 0.1);">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Con Instagram</h3>
+                    <div class="stat-value" id="stat-instagram">-</div>
+                </div>
+                <div class="stat-icon" style="color: #e1306c; background-color: rgba(225, 48, 108, 0.1);">
+                    <i class="fa-brands fa-instagram"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Con Teléfono</h3>
+                    <div class="stat-value" id="stat-phone">-</div>
+                </div>
+                <div class="stat-icon" style="color: #3b82f6; background-color: rgba(59, 130, 246, 0.1);">
+                    <i class="fa-solid fa-phone"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Con Email</h3>
+                    <div class="stat-value" id="stat-email">-</div>
+                </div>
+                <div class="stat-icon" style="color: var(--warning); background-color: rgba(245, 158, 11, 0.1);">
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: EXECUTION -->
+        <div id="tab-execution" class="tab-content active">
+            <div class="execution-container">
+                <div class="control-panel">
+                    <h3 style="font-weight:600; font-size:1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">Ejecutar Búsqueda</h3>
+                    
+                    <div style="display:flex; flex-direction:column; gap:0.25rem;">
+                        <span style="font-size:0.75rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Estado del Script</span>
+                        <div class="status-badge idle" id="searchStatus">
+                            <span class="dot" style="background-color: var(--text-muted);"></span>
+                            <span class="status-text">Listo / Inactivo</span>
+                        </div>
+                    </div>
+
+                    <button class="btn" id="startSearchBtn" onclick="startSearch()">
+                        <i class="fa-solid fa-play"></i> Iniciar Búsqueda
+                    </button>
+                    
+                    <button class="btn btn-danger" id="stopSearchBtn" onclick="stopSearch()" disabled>
+                        <i class="fa-solid fa-stop"></i> Detener
+                    </button>
+
+                    <div style="border-top:1px solid var(--border); margin-top:0.5rem; padding-top:1rem; display:flex; flex-direction:column; gap:0.75rem;">
+                        <button class="btn btn-secondary" onclick="exportToExcel()">
+                            <i class="fa-solid fa-file-excel"></i> Exportar a Excel
+                        </button>
+                        <button class="btn btn-secondary" style="border-color: rgba(239, 68, 68, 0.3); color: #f87171;" onclick="clearDatabaseConfirm()">
+                            <i class="fa-solid fa-trash-can"></i> Vaciar Base de Datos
+                        </button>
+                    </div>
+                </div>
+
+                <div class="terminal-panel">
+                    <div class="terminal-header">
+                        <div class="terminal-title">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span style="margin-left: 0.5rem;"><i class="fa-solid fa-terminal"></i> Consola de Salida</span>
+                        </div>
+                        <button class="btn btn-secondary" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="clearTerminal()">
+                            Limpiar
+                        </button>
+                    </div>
+                    <div class="terminal-body" id="terminalBody">Esperando ejecución de búsqueda...
+Si inicias el buscador, la salida de la consola se mostrará aquí en tiempo real.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: RESULTS -->
+        <div id="tab-results" class="tab-content">
+            <div class="results-toolbar">
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" class="input-control" placeholder="Buscar por nombre, dirección, web, email..." oninput="applyFilters()">
+                </div>
+                <div class="filter-group">
+                    <select id="filterQuery" class="select-filter" onchange="applyFilters()">
+                        <option value="">Todas las búsquedas</option>
+                    </select>
+                    <select id="filterOpportunity" class="select-filter" onchange="applyFilters()">
+                        <option value="">Oportunidad Web (Todos)</option>
+                        <option value="1">Con Oportunidad Web</option>
+                        <option value="0">Sin Oportunidad Web</option>
+                    </select>
+                    <select id="filterStatus" class="select-filter" onchange="applyFilters()">
+                        <option value="">Todos los estados</option>
+                        <option value="Nuevo">Nuevo</option>
+                        <option value="Contactado">Contactado</option>
+                        <option value="Interesado">Interesado</option>
+                        <option value="Descartado">Descartado</option>
+                    </select>
+                    <select id="filterTag" class="select-filter" onchange="applyFilters()">
+                        <option value="">Cualquier etiqueta</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="setSort('name')">Nombre <i class="fa-solid fa-sort" id="sort-name"></i></th>
+                            <th onclick="setSort('rating')">Calificación <i class="fa-solid fa-sort" id="sort-rating"></i></th>
+                            <th onclick="setSort('city')">Ciudad <i class="fa-solid fa-sort" id="sort-city"></i></th>
+                            <th>Contactos</th>
+                            <th onclick="setSort('web_opportunity')">Oportunidad Web <i class="fa-solid fa-sort" id="sort-web_opportunity"></i></th>
+                            <th>Etiquetas</th>
+                            <th onclick="setSort('status')">Estado <i class="fa-solid fa-sort" id="sort-status"></i></th>
+                            <th class="action-cell">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prospectsTableBody">
+                        <tr>
+                            <td colspan="8" class="no-data">Cargando prospectos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB: CONFIGURATION -->
+        <div id="tab-config" class="tab-content">
+            <form id="configForm" onsubmit="saveConfig(event)">
+                <div class="config-form">
+                    <!-- SECTION 1: CREDENTIALS -->
+                    <div class="config-section">
+                        <h2><i class="fa-solid fa-key"></i> Claves API e Integraciones</h2>
+                        <div class="form-group">
+                            <label for="google_places_api_key">Google Places API Key</label>
+                            <input type="password" id="google_places_api_key" class="input-control" value="{{ config.google_places_api_key or '' }}" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="instagram_search_provider">Instagram Search Provider</label>
+                                <select id="instagram_search_provider" class="input-control" onchange="toggleSerpApiKey()">
+                                    <option value="scraper" {% if config.instagram_search_provider == 'scraper' %}selected{% endif %}>Yahoo Scraper (Gratuito)</option>
+                                    <option value="serpapi" {% if config.instagram_search_provider == 'serpapi' %}selected{% endif %}>SerpApi</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="serpapi-key-group">
+                                <label for="serpapi_api_key">SerpApi Key</label>
+                                <input type="password" id="serpapi_api_key" class="input-control" value="{{ config.serpapi_api_key or '' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: SEARCH SETTINGS -->
+                    <div class="config-section">
+                        <h2><i class="fa-solid fa-magnifying-glass"></i> Parámetros de Búsqueda</h2>
+                        <div class="form-group">
+                            <label for="queries">Búsquedas (Una por línea)</label>
+                            <textarea id="queries" class="input-control" required style="min-height: 110px;">{{ config.queries | join('\n') }}</textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="max_results_per_search">Resultados máx. por búsqueda</label>
+                                <input type="number" id="max_results_per_search" class="input-control" min="1" value="{{ config.max_results_per_search or 20 }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="request_delay_seconds">Delay entre peticiones (segundos)</label>
+                                <input type="number" id="request_delay_seconds" class="input-control" min="0" step="0.1" value="{{ config.request_delay_seconds or 1.5 }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: WEB AUDITING -->
+                    <div class="config-section">
+                        <h2><i class="fa-solid fa-globe"></i> Auditoría de Sitios Web</h2>
+                        <div class="form-row" style="margin-bottom:0.75rem;">
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="enrich_contacts" {% if config.enrich_contacts %}checked{% endif %}>
+                                <label for="enrich_contacts" style="margin-bottom:0; cursor:pointer;">Enriquecer contactos vía crawl</label>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="detect_web_opportunities" onchange="toggleWebRules()" {% if config.detect_web_opportunities %}checked{% endif %}>
+                                <label for="detect_web_opportunities" style="margin-bottom:0; cursor:pointer;">Detectar oportunidades web</label>
+                            </div>
+                        </div>
+
+                        <div id="web-opportunity-rules-panel" style="border-top: 1px solid var(--border); padding-top: 1rem; display:flex; flex-direction:column; gap:0.5rem;">
+                            <span style="font-size:0.75rem; text-transform:uppercase; color:var(--text-muted); font-weight:600; margin-bottom: 0.25rem;">Reglas de Oportunidad Web</span>
+                            <div class="form-group">
+                                <label for="web_rule_max_time">Tiempo de respuesta máx. (segundos)</label>
+                                <input type="number" id="web_rule_max_time" class="input-control" min="0.1" step="0.1" value="{{ config.web_opportunity_rules.max_response_time_seconds or 4.0 }}" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group checkbox-group">
+                                    <input type="checkbox" id="web_rule_https" {% if config.web_opportunity_rules.require_https %}checked{% endif %}>
+                                    <label for="web_rule_https" style="margin-bottom:0; cursor:pointer;">Requerir HTTPS</label>
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <input type="checkbox" id="web_rule_responsive" {% if config.web_opportunity_rules.require_responsive %}checked{% endif %}>
+                                    <label for="web_rule_responsive" style="margin-bottom:0; cursor:pointer;">Requerir Responsive</label>
+                                </div>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="web_rule_socials" {% if config.web_opportunity_rules.require_socials_or_contacts %}checked{% endif %}>
+                                <label for="web_rule_socials" style="margin-bottom:0; cursor:pointer;">Requerir Redes o Contactos en Web</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: SCORING & FILTERS -->
+                    <div class="config-section">
+                        <h2><i class="fa-solid fa-star"></i> Calificación e Ignorados</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="min_rating">Calificación mínima</label>
+                                <input type="number" id="min_rating" class="input-control" min="0" max="5" step="0.1" value="{{ config.min_rating or 0.0 }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="min_reviews">Reseñas mínimas</label>
+                                <input type="number" id="min_reviews" class="input-control" min="0" value="{{ config.min_reviews or 0 }}" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="max_reviews">Reseñas máximas</label>
+                            <input type="number" id="max_reviews" class="input-control" min="0" value="{{ config.max_reviews or 30000 }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ignored_names">Nombres de marcas a ignorar (Uno por línea)</label>
+                            <textarea id="ignored_names" class="input-control" style="min-height: 80px;">{{ config.ignored_names | join('\n') }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 5: DATABASE & EXPORTS -->
+                    <div class="config-section" style="grid-column: 1 / -1;">
+                        <h2><i class="fa-solid fa-database"></i> Base de Datos y Destinos de Exportación</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="database_directory">Carpeta Base de Datos</label>
+                                <input type="text" id="database_directory" class="input-control" value="{{ config.database_directory or '' }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="database_filename">Nombre Base de Datos (.db)</label>
+                                <input type="text" id="database_filename" class="input-control" value="{{ config.database_filename or '' }}" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="export_directory">Carpeta de Exportación Excel</label>
+                                <input type="text" id="export_directory" class="input-control" value="{{ config.export_directory or '' }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="export_filename">Nombre Excel de salida (.xlsx)</label>
+                                <input type="text" id="export_filename" class="input-control" value="{{ config.export_filename or '' }}" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="export_language">Idioma de columnas del Excel</label>
+                                <select id="export_language" class="input-control">
+                                    <option value="es" {% if config.export_language == 'es' %}selected{% endif %}>Español (es)</option>
+                                    <option value="en" {% if config.export_language == 'en' %}selected{% endif %}>Inglés (en)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="excel_mode">Modo de Exportación</label>
+                                <select id="excel_mode" class="input-control">
+                                    <option value="new_only" {% if config.excel_mode == 'new_only' %}selected{% endif %}>Solo nuevos de la última ejecución (new_only)</option>
+                                    <option value="all" {% if config.excel_mode == 'all' %}selected{% endif %}>Exportar base completa (all)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-top: 0.5rem;">
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="export_excel" {% if config.export_excel %}checked{% endif %}>
+                                <label for="export_excel" style="margin-bottom:0; cursor:pointer;">Exportar automáticamente al finalizar</label>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="clear_database" {% if config.clear_database %}checked{% endif %}>
+                                <label for="clear_database" style="margin-bottom:0; cursor:pointer;">Vaciar base de datos antes de iniciar búsqueda</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-actions">
+                    <button type="button" class="btn btn-secondary" onclick="loadConfigData()">Descartar Cambios</button>
+                    <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Guardar Configuración</button>
+                </div>
+            </form>
+        </div>
+
+    </main>
+</div>
+
+<!-- PROSPECT DETAIL MODAL -->
+<div class="modal" id="prospectModal" onclick="closeModalOnOuterClick(event)">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">
+                <h3 id="modal-prospect-name">Nombre del Local</h3>
+                <p id="modal-prospect-city">Ciudad / Categoría</p>
+            </div>
+            <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <label>Dirección</label>
+                    <div class="value" id="modal-address">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>Teléfono</label>
+                    <div class="value" id="modal-phone">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>Sitio Web</label>
+                    <div class="value" id="modal-website">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>Google Maps</label>
+                    <div class="value" id="modal-maps">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>Instagram</label>
+                    <div class="value" id="modal-instagram">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>Facebook</label>
+                    <div class="value" id="modal-facebook">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>WhatsApp</label>
+                    <div class="value" id="modal-whatsapp">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>Email</label>
+                    <div class="value" id="modal-email">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>Calificación Google</label>
+                    <div class="value" id="modal-rating">-</div>
+                </div>
+                <div class="detail-item">
+                    <label>Búsqueda de Origen</label>
+                    <div class="value" id="modal-query">-</div>
+                </div>
+                
+                <div class="detail-item full-width" id="modal-opportunity-box" style="display:none; padding:1rem; border-radius:8px; background-color: rgba(245, 158, 11, 0.05); border: 1px dashed rgba(245, 158, 11, 0.3);">
+                    <label style="color:#fbbf24; font-weight:600;"><i class="fa-solid fa-triangle-exclamation"></i> Oportunidad Web Detectada</label>
+                    <div class="value" id="modal-opportunity-reasons" style="margin-top:0.25rem;">-</div>
+                </div>
+
+                <!-- EDITABLE FIELDS -->
+                <div class="detail-item" style="grid-column: 1 / -1;">
+                    <label for="modal-edit-status">Estado del Prospecto</label>
+                    <select id="modal-edit-status" class="input-control" style="margin-top:0.25rem;">
+                        <option value="Nuevo">Nuevo</option>
+                        <option value="Contactado">Contactado</option>
+                        <option value="Interesado">Interesado</option>
+                        <option value="Descartado">Descartado</option>
+                    </select>
+                </div>
+                
+                <div class="detail-item full-width">
+                    <label for="modal-edit-tags">Etiquetas (Separadas por comas)</label>
+                    <input type="text" id="modal-edit-tags" class="input-control" style="margin-top:0.25rem;">
+                </div>
+
+                <div class="detail-item full-width">
+                    <label for="modal-edit-notes">Notas / Comentarios</label>
+                    <textarea id="modal-edit-notes" class="input-control" style="margin-top:0.25rem; min-height:80px;"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button class="btn" onclick="saveProspectDetails()"><i class="fa-solid fa-floppy-disk"></i> Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- DASHBOARD LOGIC (JS) -->
+<script>
+    // App State
+    let prospects = [];
+    let currentConfig = {};
+    let activeTab = 'execution';
+    let currentProspectId = null;
+    let eventSource = null;
+    let isSearching = false;
+
+    // Sorting State
+    let sortColumn = 'name';
+    let sortAscending = true;
+
+    // On Load
+    document.addEventListener("DOMContentLoaded", () => {
+        loadConfigData();
+        loadProspectsData();
+        checkSearchStatus();
+    });
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        let icon = '<i class="fa-solid fa-circle-check"></i>';
+        if (type === 'error') icon = '<i class="fa-solid fa-circle-xmark"></i>';
+        if (type === 'warning') icon = '<i class="fa-solid fa-triangle-exclamation"></i>';
+
+        toast.innerHTML = `${icon} <span>${message}</span>`;
+        container.appendChild(toast);
+        
+        // Trigger reflow for animation
+        setTimeout(() => toast.classList.add('show'), 10);
+        
+        // Remove after 4 seconds
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, 4000);
+    }
+
+    // Navigation
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        const selectedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+        if (selectedBtn) selectedBtn.classList.add('active');
+        
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+        activeTab = tabId;
+
+        if (tabId === 'results') {
+            loadProspectsData();
+        }
+    }
+
+    // Load Configuration
+    async function loadConfigData() {
+        try {
+            const response = await fetch('/api/config');
+            if (!response.ok) throw new Error('Error al cargar config.json');
+            currentConfig = await response.json();
+            
+            // Populate form
+            document.getElementById('google_places_api_key').value = currentConfig.google_places_api_key || '';
+            document.getElementById('instagram_search_provider').value = currentConfig.instagram_search_provider || 'scraper';
+            document.getElementById('serpapi_api_key').value = currentConfig.serpapi_api_key || '';
+            
+            // Textareas (join array elements by line)
+            document.getElementById('queries').value = (currentConfig.queries || []).join('\n');
+            document.getElementById('ignored_names').value = (currentConfig.ignored_names || []).join('\n');
+            
+            document.getElementById('max_results_per_search').value = currentConfig.max_results_per_search || 20;
+            document.getElementById('request_delay_seconds').value = currentConfig.request_delay_seconds || 1.5;
+            
+            document.getElementById('enrich_contacts').checked = !!currentConfig.enrich_contacts;
+            document.getElementById('detect_web_opportunities').checked = !!currentConfig.detect_web_opportunities;
+            
+            // Web rules
+            const rules = currentConfig.web_opportunity_rules || {};
+            document.getElementById('web_rule_max_time').value = rules.max_response_time_seconds || 4.0;
+            document.getElementById('web_rule_https').checked = !!rules.require_https;
+            document.getElementById('web_rule_responsive').checked = !!rules.require_responsive;
+            document.getElementById('web_rule_socials').checked = !!rules.require_socials_or_contacts;
+            
+            // Scoring
+            document.getElementById('min_rating').value = currentConfig.min_rating || 0.0;
+            document.getElementById('min_reviews').value = currentConfig.min_reviews || 0;
+            document.getElementById('max_reviews').value = currentConfig.max_reviews || 999999;
+            
+            // Databases & Directories
+            document.getElementById('database_directory').value = currentConfig.database_directory || '';
+            document.getElementById('database_filename').value = currentConfig.database_filename || 'prospects.db';
+            document.getElementById('export_directory').value = currentConfig.export_directory || '';
+            document.getElementById('export_filename').value = currentConfig.export_filename || 'prospects.xlsx';
+            document.getElementById('export_language').value = currentConfig.export_language || 'es';
+            document.getElementById('excel_mode').value = currentConfig.excel_mode || 'new_only';
+            
+            document.getElementById('export_excel').checked = !!currentConfig.export_excel;
+            document.getElementById('clear_database').checked = !!currentConfig.clear_database;
+
+            toggleSerpApiKey();
+            toggleWebRules();
+        } catch (error) {
+            showToast('Error cargando configuración: ' + error.message, 'error');
+        }
+    }
+
+    function toggleSerpApiKey() {
+        const provider = document.getElementById('instagram_search_provider').value;
+        const group = document.getElementById('serpapi-key-group');
+        if (provider === 'serpapi') {
+            group.style.display = 'block';
+            document.getElementById('serpapi_api_key').setAttribute('required', 'required');
+        } else {
+            group.style.display = 'none';
+            document.getElementById('serpapi_api_key').removeAttribute('required');
+        }
+    }
+
+    function toggleWebRules() {
+        const checked = document.getElementById('detect_web_opportunities').checked;
+        const panel = document.getElementById('web-opportunity-rules-panel');
+        if (checked) {
+            panel.style.display = 'flex';
+        } else {
+            panel.style.display = 'none';
+        }
+    }
+
+    // Save Configuration
+    async function saveConfig(event) {
+        event.preventDefault();
+        
+        // Parse multi-line values to arrays
+        const queries = document.getElementById('queries').value.split('\n').map(q => q.trim()).filter(q => q.length > 0);
+        const ignoredNames = document.getElementById('ignored_names').value.split('\n').map(q => q.trim()).filter(q => q.length > 0);
+        
+        const configData = {
+            ...currentConfig,
+            google_places_api_key: document.getElementById('google_places_api_key').value,
+            instagram_search_provider: document.getElementById('instagram_search_provider').value,
+            serpapi_api_key: document.getElementById('serpapi_api_key').value,
+            queries: queries,
+            ignored_names: ignoredNames,
+            max_results_per_search: parseInt(document.getElementById('max_results_per_search').value),
+            request_delay_seconds: parseFloat(document.getElementById('request_delay_seconds').value),
+            enrich_contacts: document.getElementById('enrich_contacts').checked,
+            detect_web_opportunities: document.getElementById('detect_web_opportunities').checked,
+            web_opportunity_rules: {
+                max_response_time_seconds: parseFloat(document.getElementById('web_rule_max_time').value),
+                require_https: document.getElementById('web_rule_https').checked,
+                require_responsive: document.getElementById('web_rule_responsive').checked,
+                require_socials_or_contacts: document.getElementById('web_rule_socials').checked
+            },
+            min_rating: parseFloat(document.getElementById('min_rating').value),
+            min_reviews: parseInt(document.getElementById('min_reviews').value),
+            max_reviews: parseInt(document.getElementById('max_reviews').value),
+            database_directory: document.getElementById('database_directory').value,
+            database_filename: document.getElementById('database_filename').value,
+            export_directory: document.getElementById('export_directory').value,
+            export_filename: document.getElementById('export_filename').value,
+            export_language: document.getElementById('export_language').value,
+            excel_mode: document.getElementById('excel_mode').value,
+            export_excel: document.getElementById('export_excel').checked,
+            clear_database: document.getElementById('clear_database').checked
+        };
+
+        try {
+            const response = await fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(configData)
+            });
+            
+            if (!response.ok) throw new Error('Error al guardar configuración');
+            
+            showToast('Configuración guardada exitosamente');
+            currentConfig = configData;
+            
+            // Reload prospects because DB file name or directory might have changed
+            loadProspectsData();
+        } catch (error) {
+            showToast('Error al guardar: ' + error.message, 'error');
+        }
+    }
+
+    // Load Prospects and Stats
+    async function loadProspectsData() {
+        try {
+            const response = await fetch('/api/prospects');
+            if (!response.ok) throw new Error('Error al consultar prospectos');
+            const data = await response.json();
+            
+            prospects = data.prospects || [];
+            
+            // Render Stats
+            const stats = data.stats || { total: 0, con_instagram: 0, con_whatsapp: 0, con_telefono: 0, con_sitio_web: 0, con_email: 0 };
+            document.getElementById('stat-total').innerText = stats.total;
+            document.getElementById('stat-whatsapp').innerText = stats.con_whatsapp;
+            document.getElementById('stat-instagram').innerText = stats.con_instagram;
+            document.getElementById('stat-phone').innerText = stats.con_telefono;
+            document.getElementById('stat-email').innerText = stats.con_email;
+
+            // Populate Filters
+            populateFilterOptions();
+            
+            // Render Table
+            applyFilters();
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    // Populate dynamic filter list based on actual loaded data
+    function populateFilterOptions() {
+        const queryFilter = document.getElementById('filterQuery');
+        const tagFilter = document.getElementById('filterTag');
+        
+        // Save current selection
+        const prevQuery = queryFilter.value;
+        const prevTag = tagFilter.value;
+
+        // Reset
+        queryFilter.innerHTML = '<option value="">Todas las búsquedas</option>';
+        tagFilter.innerHTML = '<option value="">Cualquier etiqueta</option>';
+
+        const uniqueQueries = new Set();
+        const uniqueTags = new Set();
+
+        prospects.forEach(p => {
+            if (p.search_query) uniqueQueries.add(p.search_query);
+            if (p.tags) {
+                p.tags.split(',').forEach(tag => {
+                    const cleanTag = tag.trim();
+                    if (cleanTag) uniqueTags.add(cleanTag);
+                });
+            }
+        });
+
+        // Add options
+        Array.from(uniqueQueries).sort().forEach(q => {
+            const opt = document.createElement('option');
+            opt.value = q;
+            opt.innerText = q;
+            queryFilter.appendChild(opt);
+        });
+
+        Array.from(uniqueTags).sort().forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.innerText = t;
+            tagFilter.appendChild(opt);
+        });
+
+        // Restore selections if valid
+        if (uniqueQueries.has(prevQuery)) queryFilter.value = prevQuery;
+        if (uniqueTags.has(prevTag)) tagFilter.value = prevTag;
+    }
+
+    // Filter and Sort Table
+    function applyFilters() {
+        const textQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+        const selQuery = document.getElementById('filterQuery').value;
+        const selOpportunity = document.getElementById('filterOpportunity').value;
+        const selStatus = document.getElementById('filterStatus').value;
+        const selTag = document.getElementById('filterTag').value;
+
+        // Filter
+        let filtered = prospects.filter(p => {
+            // Text Search
+            if (textQuery) {
+                const name = (p.name || '').toLowerCase();
+                const address = (p.address || '').toLowerCase();
+                const website = (p.website || '').toLowerCase();
+                const phone = (p.phone || '').toLowerCase();
+                const email = (p.email || '').toLowerCase();
+                const tags = (p.tags || '').toLowerCase();
+                const notes = (p.notes || '').toLowerCase();
+                
+                if (!name.includes(textQuery) && 
+                    !address.includes(textQuery) && 
+                    !website.includes(textQuery) && 
+                    !phone.includes(textQuery) && 
+                    !email.includes(textQuery) && 
+                    !tags.includes(textQuery) && 
+                    !notes.includes(textQuery)) {
+                    return false;
+                }
+            }
+
+            // Query filter
+            if (selQuery && p.search_query !== selQuery) return false;
+            
+            // Status filter
+            if (selStatus && p.status !== selStatus) return false;
+
+            // Web opportunity filter
+            if (selOpportunity !== '') {
+                const requiredOpp = parseInt(selOpportunity);
+                if (p.web_opportunity !== requiredOpp) return false;
+            }
+
+            // Tag filter
+            if (selTag) {
+                const tagsList = (p.tags || '').split(',').map(t => t.trim());
+                if (!tagsList.includes(selTag)) return false;
+            }
+
+            return true;
+        });
+
+        // Sort
+        filtered.sort((a, b) => {
+            let valA = a[sortColumn];
+            let valB = b[sortColumn];
+
+            // Normalize values for sorting
+            if (valA === null || valA === undefined) valA = '';
+            if (valB === null || valB === undefined) valB = '';
+
+            if (typeof valA === 'string') valA = valA.toLowerCase();
+            if (typeof valB === 'string') valB = valB.toLowerCase();
+
+            if (valA < valB) return sortAscending ? -1 : 1;
+            if (valA > valB) return sortAscending ? 1 : -1;
+            return 0;
+        });
+
+        renderTable(filtered);
+    }
+
+    function setSort(column) {
+        if (sortColumn === column) {
+            sortAscending = !sortAscending;
+        } else {
+            sortColumn = column;
+            sortAscending = true;
+        }
+
+        // Update headers icons
+        document.querySelectorAll('th i').forEach(icon => {
+            icon.className = 'fa-solid fa-sort';
+        });
+
+        const activeIcon = document.getElementById(`sort-${column}`);
+        if (activeIcon) {
+            activeIcon.className = sortAscending ? 'fa-solid fa-sort-up' : 'fa-solid fa-sort-down';
+        }
+
+        applyFilters();
+    }
+
+    // Render Table Body
+    function renderTable(data) {
+        const tbody = document.getElementById('prospectsTableBody');
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="no-data">No se encontraron prospectos que coincidan con los filtros.</td></tr>`;
+            return;
+        }
+
+        data.forEach(p => {
+            const tr = document.createElement('tr');
+            
+            // Rating display
+            const ratingHtml = p.rating 
+                ? `<div class="rating-badge"><i class="fa-solid fa-star"></i> ${p.rating.toFixed(1)}</div><span class="reviews-count">(${p.total_ratings})</span>`
+                : `<span class="text-muted" style="font-size: 0.8rem;">Sin reseñas</span>`;
+
+            // Contact Icons Active / Inactive
+            const hasWebsite = !!p.website;
+            const hasIg = !!p.instagram;
+            const hasWa = !!p.whatsapp;
+            const hasEmail = !!p.email;
+            const hasPhone = !!p.phone;
+            const hasFb = !!p.facebook;
+
+            const contactIconsHtml = `
+                <div class="contact-icons">
+                    <i class="fa-solid fa-globe ${hasWebsite ? 'active' : ''}" title="${p.website || 'Sin Sitio Web'}"></i>
+                    <i class="fa-brands fa-whatsapp ${hasWa ? 'active' : ''}" title="${p.whatsapp || 'Sin WhatsApp'}"></i>
+                    <i class="fa-brands fa-instagram ${hasIg ? 'active' : ''}" title="${p.instagram || 'Sin Instagram'}"></i>
+                    <i class="fa-brands fa-facebook ${hasFb ? 'active' : ''}" title="${p.facebook || 'Sin Facebook'}"></i>
+                    <i class="fa-solid fa-envelope ${hasEmail ? 'active' : ''}" title="${p.email || 'Sin Email'}"></i>
+                    <i class="fa-solid fa-phone ${hasPhone ? 'active' : ''}" title="${p.phone || 'Sin Teléfono'}"></i>
+                </div>
+            `;
+
+            // Web Opportunity display
+            const isOpp = p.web_opportunity === 1;
+            const oppHtml = isOpp
+                ? `<span class="opportunity-indicator yes" title="${p.web_opportunity_reasons || 'Requiere mejoras'}"><i class="fa-solid fa-circle-exclamation"></i> Sí</span>`
+                : `<span class="opportunity-indicator no">No</span>`;
+
+            // Badges (Tags)
+            let tagsHtml = '';
+            if (p.tags) {
+                const tagsList = p.tags.split(',').map(t => t.trim()).slice(0, 3); // Max 3 preview badges
+                tagsHtml = `<div class="badge-list">` + tagsList.map(tag => {
+                    let className = 'badge';
+                    if (tag === 'Oportunidad Web') className += ' opportunity';
+                    if (tag === 'High Demand' || tag === 'Poor Rating') className += ' scoring-rule';
+                    return `<span class="${className}">${tag}</span>`;
+                }).join('') + (p.tags.split(',').length > 3 ? '<span class="badge">...</span>' : '') + `</div>`;
+            }
+
+            // Status tag color
+            let statusColor = '#94a3b8'; // gray
+            if (p.status === 'Contactado') statusColor = '#3b82f6'; // blue
+            if (p.status === 'Interesado') statusColor = '#10b981'; // green
+            if (p.status === 'Descartado') statusColor = '#ef4444'; // red
+
+            tr.innerHTML = `
+                <td>
+                    <div class="prospect-name">
+                        ${p.name}
+                        ${p.google_maps_url ? `<a href="${p.google_maps_url}" target="_blank" title="Ver en Google Maps"><i class="fa-solid fa-map-location-dot"></i></a>` : ''}
+                    </div>
+                </td>
+                <td>${ratingHtml}</td>
+                <td style="color: var(--text-muted); font-size: 0.85rem;">${p.city || '-'}</td>
+                <td>${contactIconsHtml}</td>
+                <td>${oppHtml}</td>
+                <td>${tagsHtml}</td>
+                <td>
+                    <span style="font-size:0.8rem; font-weight:600; padding:0.2rem 0.5rem; border-radius:4px; background-color: ${statusColor}15; color: ${statusColor}; border: 1px solid ${statusColor}30">
+                        ${p.status || 'Nuevo'}
+                    </span>
+                </td>
+                <td class="action-cell">
+                    <button class="btn btn-secondary" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="openDetails(${p.id})">
+                        <i class="fa-solid fa-eye"></i> Ver
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Modal Details
+    function openDetails(prospectId) {
+        const p = prospects.find(x => x.id === prospectId);
+        if (!p) return;
+
+        currentProspectId = prospectId;
+
+        document.getElementById('modal-prospect-name').innerText = p.name;
+        document.getElementById('modal-prospect-city').innerText = `${p.city || 'Ciudad desconocida'} • ${p.search_query || 'Búsqueda manual'}`;
+        
+        document.getElementById('modal-address').innerText = p.address || '-';
+        document.getElementById('modal-phone').innerText = p.phone || '-';
+        
+        // Website Link
+        const webDiv = document.getElementById('modal-website');
+        if (p.website) {
+            webDiv.innerHTML = `<a href="${p.website.startsWith('http') ? p.website : 'http://' + p.website}" target="_blank">${p.website} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
+        } else {
+            webDiv.innerText = '-';
+        }
+
+        // Maps Link
+        const mapsDiv = document.getElementById('modal-maps');
+        if (p.google_maps_url) {
+            mapsDiv.innerHTML = `<a href="${p.google_maps_url}" target="_blank">Google Maps Link <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
+        } else {
+            mapsDiv.innerText = '-';
+        }
+
+        // Social links
+        const setupSocialLink = (elemId, link) => {
+            const div = document.getElementById(elemId);
+            if (link) {
+                div.innerHTML = `<a href="${link.startsWith('http') ? link : 'https://' + link}" target="_blank">${link} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
+            } else {
+                div.innerText = '-';
+            }
+        };
+
+        setupSocialLink('modal-instagram', p.instagram);
+        setupSocialLink('modal-facebook', p.facebook);
+        setupSocialLink('modal-whatsapp', p.whatsapp);
+        
+        // Email Link
+        const emailDiv = document.getElementById('modal-email');
+        if (p.email) {
+            emailDiv.innerHTML = `<a href="mailto:${p.email}">${p.email} <i class="fa-solid fa-envelope"></i></a>`;
+        } else {
+            emailDiv.innerText = '-';
+        }
+
+        // Rating
+        document.getElementById('modal-rating').innerText = p.rating 
+            ? `${p.rating.toFixed(1)} / 5.0 (${p.total_ratings} reseñas)` 
+            : 'Sin reseñas';
+        
+        document.getElementById('modal-query').innerText = p.search_query || '-';
+
+        // Opportunity warnings
+        const oppBox = document.getElementById('modal-opportunity-box');
+        if (p.web_opportunity === 1) {
+            oppBox.style.display = 'block';
+            document.getElementById('modal-opportunity-reasons').innerText = p.web_opportunity_reasons || 'Parámetros débiles detectados';
+        } else {
+            oppBox.style.display = 'none';
+        }
+
+        // Edit fields loading
+        document.getElementById('modal-edit-status').value = p.status || 'Nuevo';
+        document.getElementById('modal-edit-tags').value = p.tags || '';
+        document.getElementById('modal-edit-notes').value = p.notes || '';
+
+        // Show modal
+        document.getElementById('prospectModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('prospectModal').style.display = 'none';
+        currentProspectId = null;
+    }
+
+    function closeModalOnOuterClick(event) {
+        if (event.target === document.getElementById('prospectModal')) {
+            closeModal();
+        }
+    }
+
+    // Save Prospect Details from modal
+    async function saveProspectDetails() {
+        if (!currentProspectId) return;
+
+        const updatedStatus = document.getElementById('modal-edit-status').value;
+        const updatedTags = document.getElementById('modal-edit-tags').value;
+        const updatedNotes = document.getElementById('modal-edit-notes').value;
+
+        try {
+            const response = await fetch(`/api/prospects/${currentProspectId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    status: updatedStatus,
+                    tags: updatedTags,
+                    notes: updatedNotes
+                })
+            });
+
+            if (!response.ok) throw new Error('Error al actualizar prospecto');
+
+            showToast('Detalles del prospecto guardados');
+            closeModal();
+            loadProspectsData(); // Reload table
+        } catch (error) {
+            showToast('Error al guardar prospecto: ' + error.message, 'error');
+        }
+    }
+
+    // Checking running status
+    async function checkSearchStatus() {
+        try {
+            const response = await fetch('/api/search-status');
+            const data = await response.json();
+            isSearching = data.is_running;
+
+            const badge = document.getElementById('searchStatus');
+            const textSpan = badge.querySelector('.status-text');
+            const dotSpan = badge.querySelector('.dot');
+            const startBtn = document.getElementById('startSearchBtn');
+            const stopBtn = document.getElementById('stopSearchBtn');
+
+            if (isSearching) {
+                badge.className = 'status-badge running';
+                textSpan.innerText = 'Buscando prospectos...';
+                dotSpan.style.backgroundColor = 'var(--accent)';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                
+                // Reconnect SSE logs if we refreshed the page and it is running
+                connectLogsStream();
+            } else {
+                badge.className = 'status-badge idle';
+                textSpan.innerText = 'Listo / Inactivo';
+                dotSpan.style.backgroundColor = 'var(--text-muted)';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        } catch (error) {
+            console.error('Error al chequear estado del script:', error);
+        }
+    }
+
+    // SSE Log Streaming
+    function connectLogsStream() {
+        if (eventSource) {
+            eventSource.close();
+        }
+
+        const term = document.getElementById('terminalBody');
+        
+        eventSource = new EventSource('/api/search-logs/stream');
+        
+        eventSource.onmessage = function(event) {
+            if (event.data === '[DONE]') {
+                showToast('Búsqueda finalizada con éxito');
+                isSearching = false;
+                checkSearchStatus();
+                loadProspectsData(); // Reload table & stats
+                eventSource.close();
+                eventSource = null;
+                return;
+            }
+            
+            if (event.data.startsWith('[ERR_SYS]')) {
+                showToast('Ocurrió un error en el script', 'error');
+                isSearching = false;
+                checkSearchStatus();
+                eventSource.close();
+                eventSource = null;
+                term.innerText += '\n' + event.data.substring(9) + '\n';
+                term.scrollTop = term.scrollHeight;
+                return;
+            }
+
+            // Append log line
+            if (term.innerText.includes('Esperando ejecución de búsqueda...')) {
+                term.innerText = '';
+            }
+            
+            term.innerText += event.data + '\n';
+            term.scrollTop = term.scrollHeight;
+        };
+
+        eventSource.onerror = function() {
+            // Reconnection happens automatically, but we handles manual close
+            if (!isSearching && eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+        };
+    }
+
+    // Start Search Run
+    async function startSearch() {
+        const term = document.getElementById('terminalBody');
+        term.innerText = '[SISTEMA] Iniciando subproceso de búsqueda...\n';
+        
+        try {
+            const response = await fetch('/api/run-search', { method: 'POST' });
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error || 'Error del servidor');
+            }
+            
+            isSearching = true;
+            checkSearchStatus();
+            connectLogsStream();
+        } catch (error) {
+            showToast('Error al iniciar búsqueda: ' + error.message, 'error');
+            term.innerText += `\n[SISTEMA ERR] No se pudo lanzar el script: ${error.message}\n`;
+        }
+    }
+
+    // Stop Search Run
+    async function stopSearch() {
+        try {
+            const response = await fetch('/api/stop-search', { method: 'POST' });
+            if (!response.ok) throw new Error('Error al detener búsqueda');
+            
+            showToast('Solicitud de detención enviada');
+            isSearching = false;
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+            setTimeout(() => {
+                checkSearchStatus();
+                loadProspectsData();
+            }, 1000);
+        } catch (error) {
+            showToast('Error al detener: ' + error.message, 'error');
+        }
+    }
+
+    // Export to Excel manually
+    async function exportToExcel() {
+        showToast('Exportando datos a Excel...', 'warning');
+        try {
+            const response = await fetch('/api/export', { method: 'POST' });
+            if (!response.ok) throw new Error('Error en el servidor');
+            const data = await response.json();
+            
+            if (data.path) {
+                showToast(`Excel exportado exitosamente a: ${data.path}`);
+            } else {
+                showToast('No se encontraron registros para exportar', 'warning');
+            }
+        } catch (error) {
+            showToast('Error de exportación: ' + error.message, 'error');
+        }
+    }
+
+    // Clear DB Confirm
+    function clearDatabaseConfirm() {
+        if (confirm('¿Estás seguro de que deseas eliminar TODOS los prospectos almacenados? Esta acción es irreversible.')) {
+            clearDatabase();
+        }
+    }
+
+    async function clearDatabase() {
+        try {
+            const response = await fetch('/api/clear-db', { method: 'POST' });
+            if (!response.ok) throw new Error('Error en el servidor');
+            
+            showToast('Base de datos vaciada exitosamente');
+            loadProspectsData(); // Reload stats and empty list
+        } catch (error) {
+            showToast('Error al vaciar base de datos: ' + error.message, 'error');
+        }
+    }
+
+    function clearTerminal() {
+        document.getElementById('terminalBody').innerText = '';
+    }
+</script>
+</body>
+</html>
